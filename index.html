@@ -4,60 +4,138 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>mal1kc</title>
+<meta name="description" content="mal1kc — linux, c, python, godot and embedded projects">
 <style>
-  :root { --fg:#e8f1ff; --accent:#7cf5c8; --bg:#07080f; }
-  * { box-sizing:border-box; margin:0; }
-  body {
-    min-height:100vh; display:grid; place-items:center; overflow:hidden;
-    background:var(--bg); color:var(--fg); font-family:ui-monospace,monospace;
-  }
-  .blob {
-    position:fixed; width:45vmax; height:45vmax; border-radius:50%;
-    filter:blur(90px); opacity:.35; z-index:-1;
-    animation:drift 18s ease-in-out infinite alternate;
-  }
-  .b1 { background:#7c5cff; top:-15%; left:-10%; }
-  .b2 { background:var(--accent); bottom:-15%; right:-10%; animation-delay:-6s; }
-  @keyframes drift { to { transform:translate(8vw,6vh) scale(1.15); } }
-
-  main { text-align:center; }
-  h1 {
-    font-size:clamp(2.5rem,9vw,5.5rem); white-space:nowrap; overflow:hidden;
-    width:0; border-right:.08em solid var(--accent);
-    animation:type 2s steps(6) .3s forwards, blink .8s step-end infinite;
-  }
-  @keyframes type  { to { width:6ch; } }
-  @keyframes blink { 50% { border-color:transparent; } }
-
-  .sub { opacity:.6; margin:1rem 0 2rem; animation:rise .8s ease 2.4s both; }
-
-  .links a {
-    display:inline-block; margin:.4rem; padding:.6rem 1.1rem; color:var(--fg);
-    text-decoration:none; border:1px solid #ffffff22; border-radius:999px;
-    opacity:0; animation:rise .6s ease forwards;
-    animation-delay:calc(2.8s + var(--i) * .15s);
-    transition:transform .25s, border-color .25s, color .25s;
-  }
-  .links a:hover { transform:translateY(-3px); border-color:var(--accent); color:var(--accent); }
-  @keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
-
-  @media (prefers-reduced-motion:reduce) {
-    .blob { animation:none; }
-    h1 { width:6ch; animation:none; border-right-color:transparent; }
-    .sub, .links a { opacity:1; transform:none; animation:none; }
-  }
+:root{color-scheme:light dark;--a:light-dark(#0b8a66,#20c997);--b:light-dark(#0002,#fff2);font:15px/1.6 ui-monospace,Menlo,Consolas,monospace}
+:root:has(#t-light:checked){color-scheme:light}
+:root:has(#t-dark:checked){color-scheme:dark}
+body{max-width:46rem;margin:auto;padding:3rem 1rem;background:Canvas;color:CanvasText;transition:background .3s,color .3s}
+a{color:var(--a);text-decoration:none;position:relative}
+a::after{content:"";position:absolute;inset:auto 0 -.3em;height:.4em;background:currentColor;opacity:.5;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 6'%3E%3Cpath d='M0 3Q5 0 10 3T20 3' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/.8em 100% repeat-x;animation:wave .6s linear infinite paused;transition:opacity .2s}
+a:hover::after,a:focus-visible::after{opacity:1;animation-play-state:running}
+a:focus-visible{outline:none}
+h1{width:7ch;overflow:hidden;white-space:nowrap;border-right:.1em solid var(--a);animation:type 1.2s steps(7) both,blink .8s step-end infinite}
+small{opacity:.65}
+kbd{border:1px solid var(--b);border-bottom-width:2px;border-radius:.3rem;padding:0 .35rem}
+fieldset{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;border:0;padding:0;margin:.5rem 0}
+legend{float:left;width:4.5rem;opacity:.65}
+fieldset input{position:absolute;opacity:0}
+fieldset label{padding:.05rem .7rem;border:1px solid var(--b);border-radius:1rem;cursor:pointer;transition:background .2s}
+fieldset label:hover{border-color:var(--a)}
+input:checked+label{background:var(--a);color:Canvas}
+input:focus-visible+label{outline:2px solid var(--a)}
+.t{position:fixed;top:1rem;right:1rem;margin:0;z-index:9;padding:.25rem;border-radius:2rem;background:color-mix(in srgb,Canvas 85%,transparent);backdrop-filter:blur(6px)}
+.find{display:block;margin:1.5rem 0;padding:.5rem 1rem;border:1px solid var(--b);border-radius:2rem;cursor:pointer}
+.find:hover{border-color:var(--a)}
+.r{display:flex;flex-direction:column;list-style:none;padding:0}
+.r li{padding:.6rem 0;border-bottom:1px solid var(--b);animation:in .4s calc(var(--i)*40ms) both;scroll-margin-top:2rem}
+.r li:target{background:color-mix(in srgb,var(--a) 15%,transparent)}
+.r p{margin:0}
+body:has(#s-name:checked) .r li{order:var(--n)}
+body:has(#s-stars:checked) .r li{order:var(--s)}
+body:has(#k-own:checked) .r li[data-f],body:has(#k-fork:checked) .r li:not([data-f]){display:none}
+body:has(#l-other:checked) .r li:not([data-l=other]),body:has(#l-zig:checked) .r li:not([data-l=zig]),body:has(#l-shell:checked) .r li:not([data-l=shell]),body:has(#l-cpp:checked) .r li:not([data-l=cpp]),body:has(#l-c:checked) .r li:not([data-l=c]),body:has(#l-python:checked) .r li:not([data-l=python]),body:has(#l-lua:checked) .r li:not([data-l=lua]),body:has(#l-csharp:checked) .r li:not([data-l=csharp]),body:has(#l-html:checked) .r li:not([data-l=html]),body:has(#l-rust:checked) .r li:not([data-l=rust]),body:has(#l-dart:checked) .r li:not([data-l=dart]),body:has(#l-gdscript:checked) .r li:not([data-l=gdscript]),body:has(#l-go:checked) .r li:not([data-l=go]),body:has(#l-svelte:checked) .r li:not([data-l=svelte]),body:has(#l-jupyternotebook:checked) .r li:not([data-l=jupyternotebook]),body:has(#l-tcl:checked) .r li:not([data-l=tcl]),body:has(#l-makefile:checked) .r li:not([data-l=makefile]),body:has(#l-qml:checked) .r li:not([data-l=qml]),body:has(#l-javascript:checked) .r li:not([data-l=javascript]){display:none}
+@keyframes type{from{width:0}}
+@keyframes blink{50%{border-color:transparent}}
+@keyframes wave{to{mask-position:.8em 0}}
+@keyframes in{from{opacity:0;translate:0 8px}}
+@media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-  <div class="blob b1"></div>
-  <div class="blob b2"></div>
-  <main>
-    <h1>mal1kc</h1>
-    <p class="sub">building things on the web</p>
-    <nav class="links">
-      <a href="https://github.com/mal1kc" style="--i:0">github</a>
-      <a href="mailto:you@mal1kc.dev" style="--i:1">email</a>
-    </nav>
-  </main>
+<fieldset class="t" aria-label="theme">
+  <input type="radio" name="t" id="t-auto" checked><label for="t-auto" title="follow system">auto</label>
+  <input type="radio" name="t" id="t-light"><label for="t-light" title="light">☀</label>
+  <input type="radio" name="t" id="t-dark"><label for="t-dark" title="dark">☾</label>
+</fieldset>
+
+<header>
+  <h1>mal1kc</h1>
+  <p>linux, c, python, godot &amp; embedded stuff.</p>
+  <nav><a href="https://github.com/mal1kc">github</a> · <a href="#dotfiles">dotfiles</a> · <a href="#repos">projects</a></nav>
+</header>
+
+<main>
+  <h2 id="repos">projects <small>(57)</small></h2>
+
+  <label class="find" for="k-all">⌕ press <kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>⌘</kbd>+<kbd>F</kbd> to search names &amp; descriptions <small>— click to show everything first</small></label>
+
+  <fieldset><legend>show</legend>
+    <input type="radio" name="k" id="k-own" checked><label for="k-own">mine <small>36</small></label>
+    <input type="radio" name="k" id="k-fork"><label for="k-fork">forks <small>21</small></label>
+    <input type="radio" name="k" id="k-all"><label for="k-all">all</label>
+  </fieldset>
+  <fieldset><legend>sort</legend>
+    <input type="radio" name="s" id="s-recent" checked><label for="s-recent">recent</label>
+    <input type="radio" name="s" id="s-name"><label for="s-name">a–z</label>
+    <input type="radio" name="s" id="s-stars"><label for="s-stars">stars</label>
+  </fieldset>
+  <fieldset><legend>lang</legend>
+    <input type="radio" name="l" id="l-all" checked><label for="l-all">any</label>
+    <input type="radio" name="l" id="l-other"><label for="l-other">other <small>14</small></label><input type="radio" name="l" id="l-python"><label for="l-python">Python <small>9</small></label><input type="radio" name="l" id="l-c"><label for="l-c">C <small>5</small></label><input type="radio" name="l" id="l-shell"><label for="l-shell">Shell <small>4</small></label><input type="radio" name="l" id="l-cpp"><label for="l-cpp">C++ <small>4</small></label><input type="radio" name="l" id="l-gdscript"><label for="l-gdscript">GDScript <small>4</small></label><input type="radio" name="l" id="l-lua"><label for="l-lua">Lua <small>2</small></label><input type="radio" name="l" id="l-csharp"><label for="l-csharp">C# <small>2</small></label><input type="radio" name="l" id="l-html"><label for="l-html">HTML <small>2</small></label><input type="radio" name="l" id="l-makefile"><label for="l-makefile">Makefile <small>2</small></label><input type="radio" name="l" id="l-zig"><label for="l-zig">Zig <small>1</small></label><input type="radio" name="l" id="l-rust"><label for="l-rust">Rust <small>1</small></label><input type="radio" name="l" id="l-dart"><label for="l-dart">Dart <small>1</small></label><input type="radio" name="l" id="l-go"><label for="l-go">Go <small>1</small></label><input type="radio" name="l" id="l-svelte"><label for="l-svelte">Svelte <small>1</small></label><input type="radio" name="l" id="l-jupyternotebook"><label for="l-jupyternotebook">Jupyter Notebook <small>1</small></label><input type="radio" name="l" id="l-tcl"><label for="l-tcl">Tcl <small>1</small></label><input type="radio" name="l" id="l-qml"><label for="l-qml">QML <small>1</small></label><input type="radio" name="l" id="l-javascript"><label for="l-javascript">JavaScript <small>1</small></label>
+  </fieldset>
+
+  <ul class="r">
+<li id="starred" data-l="other" style="--i:0;--n:49;--s:0"><a href="https://github.com/mal1kc/starred">starred</a> <small>★1 · <time>2026-12-02</time></small></li>
+<li id="github-stats" data-l="zig" data-f style="--i:1;--n:18;--s:3"><a href="https://github.com/mal1kc/github-stats">github-stats</a> <small>Zig · fork · <time>2026-12-02</time></small><p>Better GitHub statistics images for your profile, with stats from private repos too</p></li>
+<li id="dotfiles" data-l="shell" style="--i:2;--n:14;--s:4"><a href="https://github.com/mal1kc/dotfiles">dotfiles</a> <small>Shell · <time>2026-11-29</time></small><p>my linux configs files</p></li>
+<li id="lazyboard" data-l="cpp" style="--i:3;--n:27;--s:5"><a href="https://github.com/mal1kc/lazyboard">lazyboard</a> <small>C++ · <time>2026-11-13</time></small><p>Code to interface with the Lazyboard, a hardware platform by Lezzetli Robot Tarifleri.</p></li>
+<li id="DigisparkKeyboard-MediaKeys" data-l="c" data-f style="--i:4;--n:13;--s:6"><a href="https://github.com/mal1kc/DigisparkKeyboard-MediaKeys">DigisparkKeyboard-MediaKeys</a> <small>C · fork · <time>2026-11-13</time></small><p>DigisparkKeyboard library with multiple layout support + media keys (consumer page)</p></li>
+<li id="muscpy" data-l="python" style="--i:5;--n:32;--s:7"><a href="https://github.com/mal1kc/muscpy">muscpy</a> <small>Python · <time>2026-11-12</time></small><p>A Discord music bot powered by Python, FFmpeg, and yt-dlp.</p></li>
+<li id="nvim-config" data-l="lua" style="--i:6;--n:33;--s:8"><a href="https://github.com/mal1kc/nvim-config">nvim-config</a> <small>Lua · <time>2026-11-09</time></small></li>
+<li id="PowerToysRun-GameLauncher" data-l="csharp" style="--i:7;--n:37;--s:9"><a href="https://github.com/mal1kc/PowerToysRun-GameLauncher">PowerToysRun-GameLauncher</a> <small>C# · <time>2026-05-30</time></small><p>PowerToys Run plugin: launch Steam, Epic Games, and Xbox games with &#x27;gl &lt;game-name&gt;&#x27;</p></li>
+<li id="learnin_area" data-l="python" style="--i:8;--n:29;--s:10"><a href="https://github.com/mal1kc/learnin_area">learnin_area</a> <small>Python · <time>2026-05-28</time></small><p>notes and source codes that i take while i learn stuff</p></li>
+<li id="deneme_sahasi" data-l="python" style="--i:9;--n:12;--s:11"><a href="https://github.com/mal1kc/deneme_sahasi">deneme_sahasi</a> <small>Python · <time>2026-03-11</time></small><p>monorepo that contains some little practice/experiment projects</p></li>
+<li id="sedas_fullscreen_map" data-l="html" style="--i:10;--n:46;--s:12"><a href="https://github.com/mal1kc/sedas_fullscreen_map">sedas_fullscreen_map</a> <small>HTML · <time>2025-10-04</time></small><p>Sedas Planli Kesinti Haritasi</p></li>
+<li id="taskchampion-sync-server" data-l="rust" data-f style="--i:11;--n:50;--s:13"><a href="https://github.com/mal1kc/taskchampion-sync-server">taskchampion-sync-server</a> <small>Rust · fork · <time>2025-06-04</time></small><p>The sync server for Taskchampion</p></li>
+<li id="42bsq_pub" data-l="c" style="--i:12;--n:2;--s:1"><a href="https://github.com/mal1kc/42bsq_pub">42bsq_pub</a> <small>C · ★1 · <time>2025-03-16</time></small></li>
+<li id="42-school-havuz" data-l="c" style="--i:13;--n:1;--s:14"><a href="https://github.com/mal1kc/42-school-havuz">42-school-havuz</a> <small>C · <time>2025-03-16</time></small></li>
+<li id="gitignore" data-l="other" data-f style="--i:14;--n:19;--s:15"><a href="https://github.com/mal1kc/gitignore">gitignore</a> <small>fork · <time>2025-03-12</time></small><p>A collection of useful .gitignore templates</p></li>
+<li id="taskwarrior-flutter" data-l="dart" data-f style="--i:15;--n:51;--s:16"><a href="https://github.com/mal1kc/taskwarrior-flutter">taskwarrior-flutter</a> <small>Dart · fork · <time>2025-03-08</time></small><p>This is the repo of mobile app of taskwarrior</p></li>
+<li id="Deep-Live-Cam" data-l="other" data-f style="--i:16;--n:11;--s:17"><a href="https://github.com/mal1kc/Deep-Live-Cam">Deep-Live-Cam</a> <small>fork · <time>2025-02-07</time></small><p>real time face swap and one-click video deepfake with only a single image</p></li>
+<li id="flappy_berd" data-l="gdscript" style="--i:17;--n:16;--s:18"><a href="https://github.com/mal1kc/flappy_berd">flappy_berd</a> <small>GDScript · <time>2025-02-03</time></small><p>clone of a popular jumping bird game</p></li>
+<li id="2d_physics_car" data-l="gdscript" style="--i:18;--n:0;--s:19"><a href="https://github.com/mal1kc/2d_physics_car">2d_physics_car</a> <small>GDScript · <time>2025-01-25</time></small><p>2d physics based car scroller game protoype</p></li>
+<li id="pacman-dep-graph" data-l="other" data-f style="--i:19;--n:34;--s:20"><a href="https://github.com/mal1kc/pacman-dep-graph">pacman-dep-graph</a> <small>fork · archived · <time>2025-01-21</time></small><p>Generate dependency graph of Pacman packages.</p></li>
+<li id="archiso" data-l="other" data-f style="--i:20;--n:3;--s:21"><a href="https://github.com/mal1kc/archiso">archiso</a> <small>fork · <time>2025-01-20</time></small><p>Official archiso scripts mirror fork with some changes for me</p></li>
+<li id="windows_configs" data-l="lua" style="--i:20;--n:54;--s:22"><a href="https://github.com/mal1kc/windows_configs">windows_configs</a> <small>Lua · <time>2025-01-20</time></small></li>
+<li id="leakcode" data-l="c" style="--i:20;--n:28;--s:23"><a href="https://github.com/mal1kc/leakcode">leakcode</a> <small>C · <time>2025-01-16</time></small><p>leetcode solutions by me</p></li>
+<li id="go_echo_example_app" data-l="go" style="--i:20;--n:20;--s:24"><a href="https://github.com/mal1kc/go_echo_example_app">go_echo_example_app</a> <small>Go · <time>2025-01-01</time></small><p>a example product application api with echo lib go &amp; postgresql</p></li>
+<li id="SatisfactoryMods" data-l="cpp" data-f style="--i:20;--n:43;--s:25"><a href="https://github.com/mal1kc/SatisfactoryMods">SatisfactoryMods</a> <small>C++ · fork · <time>2024-12-28</time></small><p>A collection of Mods mklierman made for the game Satisfactory</p></li>
+<li id="web_clock" data-l="svelte" style="--i:20;--n:53;--s:26"><a href="https://github.com/mal1kc/web_clock">web_clock</a> <small>Svelte · <time>2024-12-19</time></small><p>a web app built with svelte kit and tailwindcss</p></li>
+<li id="GoodbyeDPI" data-l="other" data-f style="--i:20;--n:25;--s:27"><a href="https://github.com/mal1kc/GoodbyeDPI">GoodbyeDPI</a> <small>fork · <time>2024-11-06</time></small><p>GoodbyeDPI - Deep Packet Inspection circumvention utility (for Windows)</p></li>
+<li id="wordpress-container" data-l="shell" style="--i:20;--n:55;--s:28"><a href="https://github.com/mal1kc/wordpress-container">wordpress-container</a> <small>Shell · <time>2024-10-26</time></small></li>
+<li id="portfwd" data-l="other" data-f style="--i:20;--n:36;--s:29"><a href="https://github.com/mal1kc/portfwd">portfwd</a> <small>fork · <time>2024-10-24</time></small><p>A simple and efficient TCP/UDP port forwarder</p></li>
+<li id="pygame_quadtree" data-l="python" style="--i:20;--n:39;--s:30"><a href="https://github.com/mal1kc/pygame_quadtree">pygame_quadtree</a> <small>Python · <time>2024-10-19</time></small></li>
+<li id="python-1udemy" data-l="jupyternotebook" style="--i:20;--n:40;--s:31"><a href="https://github.com/mal1kc/python-1udemy">python-1udemy</a> <small>Jupyter Notebook · <time>2024-10-10</time></small></li>
+<li id="proje_ogrenci_aidat" data-l="csharp" style="--i:20;--n:38;--s:32"><a href="https://github.com/mal1kc/proje_ogrenci_aidat">proje_ogrenci_aidat</a> <small>C# · archived · <time>2024-10-10</time></small><p>student dues system project 2024</p></li>
+<li id="moe_bot_archive" data-l="python" style="--i:20;--n:30;--s:33"><a href="https://github.com/mal1kc/moe_bot_archive">moe_bot_archive</a> <small>Python · archived · <time>2024-10-07</time></small></li>
+<li id="moe_bot_auth_server_archive" data-l="python" style="--i:20;--n:31;--s:34"><a href="https://github.com/mal1kc/moe_bot_auth_server_archive">moe_bot_auth_server_archive</a> <small>Python · archived · <time>2024-10-06</time></small></li>
+<li id="GodotOceanWaves" data-l="other" data-f style="--i:20;--n:24;--s:35"><a href="https://github.com/mal1kc/GodotOceanWaves">GodotOceanWaves</a> <small>fork · <time>2024-09-27</time></small><p>FFT-based ocean-wave rendering, implemented in Godot</p></li>
+<li id="btn_matrix" data-l="cpp" style="--i:20;--n:6;--s:36"><a href="https://github.com/mal1kc/btn_matrix">btn_matrix</a> <small>C++ · <time>2024-09-26</time></small><p>arduino button matrix example</p></li>
+<li id="godot_pong" data-l="gdscript" style="--i:20;--n:22;--s:37"><a href="https://github.com/mal1kc/godot_pong">godot_pong</a> <small>GDScript · <time>2024-09-04</time></small><p>basic pong game written in gdscript</p></li>
+<li id="GodotGrass" data-l="other" data-f style="--i:20;--n:23;--s:38"><a href="https://github.com/mal1kc/GodotGrass">GodotGrass</a> <small>fork · <time>2024-08-16</time></small><p>Per-blade grass rendering inspired by Ghost of Tsushima, implemented in Godot</p></li>
+<li id="knowledge_competition" data-l="tcl" style="--i:20;--n:26;--s:2"><a href="https://github.com/mal1kc/knowledge_competition">knowledge_competition</a> <small>Tcl · ★1 · <time>2024-07-22</time></small><p>simple knowledge competition game in python</p></li>
+<li id="arduino_serial_cli" data-l="cpp" style="--i:20;--n:4;--s:39"><a href="https://github.com/mal1kc/arduino_serial_cli">arduino_serial_cli</a> <small>C++ · <time>2024-07-17</time></small></li>
+<li id="cpp-template" data-l="makefile" style="--i:20;--n:8;--s:40"><a href="https://github.com/mal1kc/cpp-template">cpp-template</a> <small>Makefile · <time>2024-07-09</time></small></li>
+<li id="python-template" data-l="python" style="--i:20;--n:41;--s:41"><a href="https://github.com/mal1kc/python-template">python-template</a> <small>Python · <time>2024-07-09</time></small></li>
+<li id="auto-epp" data-l="other" data-f style="--i:20;--n:5;--s:42"><a href="https://github.com/mal1kc/auto-epp">auto-epp</a> <small>fork · <time>2024-03-14</time></small><p>manages the energy performance preferences (EPP) of amd-pstate-epp</p></li>
+<li id="yuzu" data-l="other" data-f style="--i:20;--n:56;--s:43"><a href="https://github.com/mal1kc/yuzu">yuzu</a> <small>fork · <time>2024-03-05</time></small><p>Nintendo Switch emulator (unofficial mirror fork)</p></li>
+<li id="pineapple-src" data-l="other" data-f style="--i:20;--n:35;--s:44"><a href="https://github.com/mal1kc/pineapple-src">pineapple-src</a> <small>fork · <time>2024-03-04</time></small><p>yuzu Early Access source code</p></li>
+<li id="godot_2d_polly_background" data-l="gdscript" style="--i:20;--n:21;--s:45"><a href="https://github.com/mal1kc/godot_2d_polly_background">godot_2d_polly_background</a> <small>GDScript · <time>2024-01-12</time></small></li>
+<li id="telegram_curconverter_Bot" data-l="python" style="--i:20;--n:52;--s:46"><a href="https://github.com/mal1kc/telegram_curconverter_Bot">telegram_curconverter_Bot</a> <small>Python · archived · <time>2023-08-15</time></small></li>
+<li id="c-template" data-l="makefile" style="--i:20;--n:7;--s:47"><a href="https://github.com/mal1kc/c-template">c-template</a> <small>Makefile · <time>2023-06-16</time></small></li>
+<li id="slock" data-l="c" style="--i:20;--n:47;--s:48"><a href="https://github.com/mal1kc/slock">slock</a> <small>C · archived · <time>2023-05-30</time></small><p>patched slock</p></li>
+<li id="rofi-power-menu" data-l="shell" data-f style="--i:20;--n:42;--s:49"><a href="https://github.com/mal1kc/rofi-power-menu">rofi-power-menu</a> <small>Shell · fork · <time>2023-05-29</time></small><p>Configurable power menu mode for Rofi and dmenu</p></li>
+<li id="flask-todo" data-l="html" style="--i:20;--n:17;--s:50"><a href="https://github.com/mal1kc/flask-todo">flask-todo</a> <small>HTML · <time>2023-05-02</time></small><p>todo app created with python flask module</p></li>
+<li id="snowrunner-uwp2steam" data-l="other" data-f style="--i:20;--n:48;--s:51"><a href="https://github.com/mal1kc/snowrunner-uwp2steam">snowrunner-uwp2steam</a> <small>fork · <time>2023-03-26</time></small><p>Migrate Snowrunner saves from Xbox Game Pass to Steam</p></li>
+<li id="sddm-theme-corners" data-l="qml" data-f style="--i:20;--n:45;--s:52"><a href="https://github.com/mal1kc/sddm-theme-corners">sddm-theme-corners</a> <small>QML · fork · <time>2023-02-19</time></small><p>theme for SDDM that puts stuff on the corners of the screen</p></li>
+<li id="scripts" data-l="python" style="--i:20;--n:44;--s:53"><a href="https://github.com/mal1kc/scripts">scripts</a> <small>Python · <time>2023-01-13</time></small><p>some scripts for efficiency</p></li>
+<li id="dwm-bar" data-l="shell" data-f style="--i:20;--n:15;--s:54"><a href="https://github.com/mal1kc/dwm-bar">dwm-bar</a> <small>Shell · fork · archived · <time>2022-12-02</time></small><p>A modular statusbar for dwm</p></li>
+<li id="csv-table-explorer" data-l="javascript" style="--i:20;--n:9;--s:55"><a href="https://github.com/mal1kc/csv-table-explorer">csv-table-explorer</a> <small>JavaScript · <time>2022-08-11</time></small><p>very basic one page csv explorer</p></li>
+<li id="dedupe" data-l="other" data-f style="--i:20;--n:10;--s:56"><a href="https://github.com/mal1kc/dedupe">dedupe</a> <small>fork · <time>2018-02-01</time></small><p>Deduplicate files by keeping one copy and making the rest hard-links</p></li>
+  </ul>
+</main>
+
+<footer><p><small>one html file · no javascript · no api</small></p></footer>
 </body>
 </html>
